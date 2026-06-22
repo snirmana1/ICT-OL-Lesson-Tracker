@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EduTrack Pro · ICT Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===== REFERENCE STYLES ===== */
+    :root {
+      --bg: #0b1220;
+      --bg-2: #101a30;
+      --card: #ffffff;
+      --card-soft: #f7f9fc;
+      --text: #111827;
+      --muted: #6b7280;
+      --brand: #4f8cff;
+      --brand-2: #6ee7b7;
+      --brand-3: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --shadow: 0 12px 30px rgba(15, 23, 42, .10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #eef3fb 0%, #f6f8fc 100%);
+      color: var(--text);
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.dark {
+      background: linear-gradient(180deg, #08101f 0%, #0b1220 100%);
+      color: #e5e7eb;
+    }
+
+    /* ===== APP SHELL ===== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 280px;
+      flex: 0 0 280px;
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      color: #e5eefc;
+      padding: 22px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      box-shadow: 12px 0 30px rgba(0, 0, 0, .14);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      margin-bottom: 16px;
+    }
+
+    .sidebar .brand .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand) 0%, #7c3aed 100%);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar .brand h1 {
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .sidebar .brand p {
+      margin: 2px 0 0;
+      color: rgba(229, 238, 252, .72);
+      font-size: .83rem;
+    }
+
+    .nav-section-title {
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(229, 238, 252, .55);
+      margin: 18px 10px 10px;
+    }
+
+    .nav-link-custom {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #dbe7ff;
+      text-decoration: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin: 6px 0;
+      transition: .2s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .nav-link-custom:hover,
+    .nav-link-custom.active {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .08);
+      transform: translateX(3px);
+    }
+
+    .nav-link-custom i {
+      width: 20px;
+      text-align: center;
+      color: #93c5fd;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      color: rgba(229, 238, 252, .70);
+      font-size: .9rem;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      backdrop-filter: blur(14px);
+      background: rgba(246, 248, 252, .82);
+      border-bottom: 1px solid rgba(148, 163, 184, .18);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    body.dark .topbar {
+      background: rgba(11, 18, 32, .75);
+      border-bottom-color: rgba(255, 255, 255, .06);
+    }
+
+    .page-title h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .page-title .sub {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    body.dark .page-title .sub {
+      color: #9ca3af;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-soft {
+      border: 1px solid rgba(148, 163, 184, .22);
+      background: rgba(255, 255, 255, .75);
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-weight: 500;
+      font-size: .85rem;
+      transition: .2s;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    body.dark .btn-soft {
+      background: rgba(30, 41, 59, .6);
+      border-color: rgba(255, 255, 255, .08);
+      color: #e5e7eb;
+    }
+
+    .btn-soft:hover {
+      background: rgba(79, 140, 255, .12);
+      border-color: var(--brand);
+    }
+
+    /* ===== CONTENT ===== */
+    .content {
+      padding: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .content { padding: 22px; }
+      .topbar { padding: 14px 22px; }
+      .page-title h2 { font-size: 1.4rem; }
+    }
+
+    /* ===== PANELS / CARDS ===== */
+    .panel {
+      background: rgba(255, 255, 255, .88);
+      border: 1px solid rgba(148, 163, 184, .16);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    body.dark .panel {
+      background: rgba(17, 26, 48, .92);
+      border-color: rgba(255, 255, 255, .07);
+    }
+
+    @media (min-width: 768px) {
+      .panel { padding: 20px; }
+    }
+
+    /* ===== STAT CARDS ===== */
+    .stat-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(247, 249, 252, .96));
+      border: 1px solid rgba(148, 163, 184, .14);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.dark .stat-card {
+      background: linear-gradient(180deg, rgba(17, 26, 48, .98), rgba(14, 22, 41, .98));
+      border-color: rgba(255, 255, 255, .07);
+    }
+
+    .icon-pill {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(79, 140, 255, .12);
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: .75rem;
+      margin-bottom: 4px;
+    }
+    body.dark .stat-label { color: #9ca3af; }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    @media (min-width: 768px) {
+      .stat-card { padding: 18px; }
+      .stat-value { font-size: 1.8rem; }
+      .stat-label { font-size: .85rem; }
+    }
+
+    /* ===== ID CARD (student) ===== */
+    .id-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      border-left: 5px solid var(--brand);
+      margin-bottom: 1.5rem;
+    }
+    body:not(.dark) .id-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border-left-color: var(--brand);
+      color: #0f172a;
+    }
+    body:not(.dark) .id-card .text-muted { color: #475569 !important; }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand) 0%, #7c3aed 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    /* ===== LESSON CARDS ===== */
+    .lesson-card {
+      background: #1e293b;
+      border-radius: 1rem;
+      padding: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      border-left: 4px solid #4f46e5;
+      height: 100%;
+    }
+    body:not(.dark) .lesson-card {
+      background: white;
+      border-left-color: #4f46e5;
+    }
+    .lesson-card.completed { border-left-color: #10b981; }
+    .lesson-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+
+    /* ===== TAB PANELS ===== */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ===== TOGGLE SWITCH ===== */
+    .form-switch .form-check-input {
+      background-color: #334155;
+      border-color: #475569;
+    }
+    body:not(.dark) .form-switch .form-check-input {
+      background-color: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+    .form-switch .form-check-input:checked {
+      background-color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    /* ===== TEACHER CARDS ===== */
+    .teacher-card {
+      background: #1e293b;
+      border-radius: 1rem;
+      padding: 1rem;
+      text-align: center;
+      height: 100%;
+    }
+    body:not(.dark) .teacher-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    body:not(.dark) .teacher-card h6 { color: #475569; }
+    .teacher-card h3 { margin: 0; font-weight: 800; }
+
+    /* ===== ANNOUNCEMENT / ATTENDANCE ITEMS ===== */
+    .announcement-item, .attendance-item {
+      border-bottom: 1px solid #334155;
+      padding: 0.75rem 0;
+    }
+    body:not(.dark) .announcement-item,
+    body:not(.dark) .attendance-item {
+      border-bottom-color: #e2e8f0;
+    }
+
+    /* ===== TABLES ===== */
+    .table-dark {
+      background-color: transparent;
+    }
+    body:not(.dark) .table-dark {
+      color: #0f172a;
+    }
+    body:not(.dark) .table-dark td,
+    body:not(.dark) .table-dark th {
+      border-color: #e2e8f0;
+    }
+    body:not(.dark) .table-dark tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        width: 280px;
+        z-index: 100;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 99;
+      }
+      .sidebar-overlay.open {
+        display: block;
+      }
+      .hamburger-btn {
+        display: inline-flex !important;
+        background: none;
+        border: none;
+        color: var(--text);
+        font-size: 1.5rem;
+        padding: 4px 8px;
+        cursor: pointer;
+      }
+      body.dark .hamburger-btn { color: #e5e7eb; }
+    }
+    .hamburger-btn { display: none; }
+
+    /* ===== SCROLLBAR ===== */
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    /* ===== LOGIN ===== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1b2b42, #0f1a2c);
+      padding: 1.5rem;
+    }
+    .login-card {
+      background: #1e293b;
+      border-radius: 2rem;
+      max-width: 500px;
+      width: 100%;
+      padding: 2rem;
+    }
+    body:not(.dark) .login-card {
+      background: white;
+    }
+    .login-card .nav-tabs .nav-link {
+      color: #94a3b8;
+      border: none;
+    }
+    .login-card .nav-tabs .nav-link.active {
+      color: #e5e7eb;
+      background: transparent;
+      border-bottom: 2px solid var(--brand);
+    }
+    body:not(.dark) .login-card .nav-tabs .nav-link.active {
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== LOGIN SECTION ===== -->
+<div id="loginSection" class="login-wrapper">
+  <div class="login-card">
+    <div class="text-center mb-3">
+      <i class="bi bi-graph-up" style="font-size:2.5rem; color:#4f8cff;"></i>
+      <h3 class="fw-bold mt-2">EduTrack Pro</h3>
+    </div>
+    <ul class="nav nav-tabs nav-fill mb-3" id="loginTab">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#studentLogin">Student</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#adminLogin">Teacher</button></li>
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="studentLogin">
+        <form id="studentLoginForm">
+          <div class="mb-3"><label class="form-label">Student Number</label><input type="text" id="studentUser" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Password</label><input type="password" id="studentPass" class="form-control" required></div>
+          <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="rememberMe"><label class="form-check-label">Remember me</label></div>
+          <button class="btn btn-primary w-100" style="border-radius:60px; padding:10px; font-weight:600;">Login →</button>
+          <div id="studentLoginError" class="text-danger mt-2 small"></div>
+        </form>
+      </div>
+      <div class="tab-pane fade" id="adminLogin">
+        <form id="adminLoginForm">
+          <div class="mb-3"><label class="form-label">Username</label><input type="text" id="adminUser" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Password</label><input type="password" id="adminPass" class="form-control" required></div>
+          <button class="btn btn-dark w-100" style="border-radius:60px; padding:10px; font-weight:600;">Admin →</button>
+          <div id="adminLoginError" class="text-danger mt-2 small"></div>
+        </form>
+      </div>
+    </div>
+    <div class="mt-3 small text-muted text-center">Demo: any student from sheet | Admin: ictadmin / 12345678</div>
+  </div>
+</div>
+
+<!-- ===== APP SHELL ===== -->
+<div id="dashboardApp" style="display:none;">
+  <div class="app-shell">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge"><i class="fas fa-graduation-cap"></i></div>
+        <div><h1>EduTrack Pro</h1><p>ICT Tuition</p></div>
+      </div>
+
+      <!-- Student Menu -->
+      <div id="studentMenu">
+        <div class="nav-section-title">Main</div>
+        <button class="nav-link-custom active" data-tab="lessons"><i class="fas fa-book-open"></i> Lessons</button>
+        <button class="nav-link-custom" data-tab="analytics"><i class="fas fa-chart-line"></i> Analytics</button>
+        <button class="nav-link-custom" data-tab="achievements"><i class="fas fa-trophy"></i> Achievements</button>
+        <button class="nav-link-custom" data-tab="batchinfo"><i class="fas fa-users"></i> Batch Info</button>
+        <div class="nav-section-title">Communication</div>
+        <button class="nav-link-custom" data-tab="announcements"><i class="fas fa-bullhorn"></i> Announcements</button>
+        <button class="nav-link-custom" data-tab="attendance"><i class="fas fa-calendar-check"></i> Attendance</button>
+      </div>
+
+      <!-- Admin Menu (hidden by default) -->
+      <div id="adminMenu" style="display:none;">
+        <div class="nav-section-title">Admin</div>
+        <button class="nav-link-custom active" data-tab="admin-overview"><i class="fas fa-chart-pie"></i> Overview</button>
+        <button class="nav-link-custom" data-tab="admin-students"><i class="fas fa-user-graduate"></i> Students</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="logoutSidebarBtn" class="btn btn-sm btn-outline-danger w-100" style="border-radius:12px; padding:8px;">
+          <i class="fas fa-sign-out-alt"></i> Exit
+        </button>
+        <div class="mt-2 text-center" style="font-size:0.7rem; opacity:0.5;">v2.0 · ICT Dashboard</div>
+      </div>
+    </aside>
+
+    <!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main">
+
+      <!-- ===== TOPBAR ===== -->
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="hamburger-btn" id="hamburgerBtn"><i class="fas fa-bars"></i></button>
+          <div class="page-title">
+            <h2 id="pageTitle">Lessons</h2>
+            <div class="sub" id="pageSub">Welcome back, <span id="topbarName">Student</span></div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="darkModeToggle" class="btn-soft"><i class="fas fa-moon"></i> <span class="d-none d-sm-inline">Theme</span></button>
+          <button id="refreshDataBtn" class="btn-soft"><i class="fas fa-sync-alt"></i> <span class="d-none d-sm-inline">Refresh</span></button>
+          <button id="logoutTopBtn" class="btn-soft text-danger"><i class="fas fa-sign-out-alt"></i> <span class="d-none d-sm-inline">Exit</span></button>
+        </div>
+      </header>
+
+      <!-- ===== CONTENT ===== -->
+      <div class="content">
+
+        <!-- STUDENT DASHBOARD -->
+        <div id="studentDashboard">
+
+          <!-- Virtual ID Card -->
+          <div class="id-card d-flex flex-wrap align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+              <div class="avatar" id="avatarPlaceholder">👤</div>
+              <div><h4 class="mb-0" id="studentNameCard"></h4><p class="mb-0 text-muted" id="studentIdCard"></p></div>
+            </div>
+            <div class="mt-2 mt-sm-0"><span class="badge bg-primary" id="batchBadge"></span></div>
+            <div class="mt-2 mt-sm-0"><i class="fas fa-star text-warning"></i> Avg: <strong id="avgCard">0%</strong> | Total: <strong id="totalCard">0</strong></div>
+          </div>
+
+          <!-- Tab Panes -->
+          <div id="lessonsTab" class="tab-pane active">
+            <div class="mb-3 form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="showIncompleteToggle">
+              <label class="form-check-label">Show incomplete lessons (hide by default)</label>
+            </div>
+            <div class="row g-3" id="lessonsGrid"></div>
+          </div>
+
+          <div id="analyticsTab" class="tab-pane">
+            <div class="row">
+              <div class="col-md-7"><div class="panel"><canvas id="lineChartMarks" height="300"></canvas></div></div>
+              <div class="col-md-5">
+                <div class="panel"><h6><i class="fas fa-fire"></i> Strong Areas</h6><div id="strongAreas"></div><h6 class="mt-3"><i class="fas fa-exclamation-triangle"></i> Needs Improvement</h6><div id="weakAreas"></div><h6 class="mt-3"><i class="fas fa-chart-simple"></i> Weekly Trend</h6><div id="weeklyTrendWrap"><canvas id="weeklyTrendChart" height="150"></canvas></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="achievementsTab" class="tab-pane">
+            <div class="panel"><h5><i class="fas fa-trophy"></i> Your Badges</h5><div id="badgeContainer" class="d-flex flex-wrap gap-2 mt-2"></div></div>
+          </div>
+
+          <div id="batchinfoTab" class="tab-pane">
+            <div class="panel"><h5><i class="fas fa-users"></i> Batch Statistics</h5><div id="batchStats"></div></div>
+          </div>
+
+          <div id="announcementsTab" class="tab-pane">
+            <div class="panel"><h5><i class="fas fa-bullhorn"></i> Latest Announcements</h5><div id="announcementsList" class="mt-3"></div></div>
+          </div>
+
+          <div id="attendanceTab" class="tab-pane">
+            <div class="panel"><h5><i class="fas fa-calendar-check"></i> Your Attendance Records</h5><div id="attendanceList" class="mt-3"></div></div>
+          </div>
+
+        </div>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="adminDashboard" style="display:none;">
+          <div id="admin-overviewTab" class="tab-pane active">
+            <div class="row g-3 mb-4">
+              <div class="col-md-3"><div class="teacher-card"><h6>Total Students</h6><h3 id="totalStudentsCount">0</h3></div></div>
+              <div class="col-md-3"><div class="teacher-card"><h6>Class Avg Score</h6><h3 id="classAvgScore">0%</h3></div></div>
+              <div class="col-md-3"><div class="teacher-card"><h6>Completion Rate</h6><h3 id="completionRate">0%</h3></div></div>
+              <div class="col-md-3"><div class="teacher-card"><h6>Batches</h6><h3 id="batchCount">0</h3></div></div>
+            </div>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6"><div class="panel"><h6>Batch Distribution</h6><canvas id="batchDonutChart" height="200"></canvas></div></div>
+              <div class="col-md-6"><div class="panel"><h6>Batch Comparison (Lesson Marks)</h6><canvas id="batchLineChart" height="200"></canvas></div></div>
+            </div>
+          </div>
+
+          <div id="admin-studentsTab" class="tab-pane">
+            <div class="panel">
+              <h5>Student List <button id="exportStudentCsv" class="btn btn-sm btn-success ms-2">Export CSV</button></h5>
+              <div style="overflow-x:auto">
+                <table class="table table-dark table-hover" id="adminTable">
+                  <thead><tr><th>ID</th><th>Name</th><th>Batch</th><th>Avg (AH)</th><th>Total (AG)</th><th>Completed</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </main>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div class="modal fade" id="lessonModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content bg-dark text-light"><div class="modal-header"><h5 class="modal-title">Lesson Details</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="lessonModalBody"></div><div class="modal-footer"><button class="btn btn-primary practiceMcqBtn">Practice MCQ</button><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div></div></div></div>
+<div class="modal fade" id="studentPreviewModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content bg-dark text-light"><div class="modal-header"><h5>Student Progress</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body" id="previewBody"></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // ===== GLOBALS =====
+  let globalStudents = [];
+  let currentStudent = null;
+  let currentTab = "lessons";
+  let showIncomplete = false;
+  let weeklyChart = null, lineMarksChart = null;
+  let batchLineChart = null, batchDonutChart = null;
+  let darkMode = true;
+
+  const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTlFXHZhYmEFLl8FXlXzHgo5YfVV9BLLEDF6w-yAiDAKOmI7gD64K2w2bGsoM_8etaTL3-9DD8avF1s/pub?gid=0&single=true&output=csv";
+  const PROXY = "https://api.allorigins.win/raw?url=";
+  const CACHE_KEY = "edutrack_students_v3";
+  const CACHE_TIME = "edutrack_time_v3";
+  const WEEKLY_KEY = "weekly_";
+
+  const mockAnnouncements = [
+    { title: "Lesson 1 Paper", message: "Do lesson 1 paper before next class", date: "6/13/2026", audience: "All" },
+    { title: "ICT Quiz", message: "Online quiz on Saturday", date: "6/15/2026", audience: "2027 Batch" },
+    { title: "Project Submission", message: "Submit group project by 6/20", date: "6/10/2026", audience: "All" }
+  ];
+  const mockAttendance = [
+    { date: "6/13/2026", status: "Present" },
+    { date: "6/10/2026", status: "Present" },
+    { date: "6/06/2026", status: "Absent" },
+    { date: "6/03/2026", status: "Present" }
+  ];
+
+  function showToast(msg,type="success"){ let d=document.createElement("div"); d.className=`toast align-items-center text-white bg-${type} border-0 position-fixed bottom-0 end-0 m-3`; d.style.zIndex="9999"; d.innerHTML=`<div class="d-flex"><div class="toast-body">${msg}</div><button class="btn-close btn-close-white me-2" data-bs-dismiss="toast"></button></div>`; document.body.appendChild(d); new bootstrap.Toast(d,{delay:2500}).show(); d.addEventListener("hidden.bs.toast",()=>d.remove()); }
+  function escapeHtml(s){ return String(s).replace(/[&<>]/g,function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;});}
+  async function fetchCSV(){ try{ let r=await fetch(CSV_URL,{cache:"no-store"}); if(r.ok) return await r.text(); }catch(e){} let r2=await fetch(PROXY+encodeURIComponent(CSV_URL)); if(!r2.ok) throw new Error("fetch failed"); return await r2.text(); }
+  async function loadSheetData(force=false){
+    if(!force){ let cached=localStorage.getItem(CACHE_KEY), cacheTime=localStorage.getItem(CACHE_TIME); if(cached && cacheTime && (Date.now()-parseInt(cacheTime)<3600000)){ globalStudents=JSON.parse(cached); return true; } }
+    try{ let csv=await fetchCSV(); let rows=csv.split(/\r?\n/).filter(r=>r.trim()); if(rows.length<2) throw new Error(); let headers=rows[0].split(",").map(h=>h.trim().toUpperCase());
+      let lessonNames=[], markIdx=[]; for(let i=2;i<headers.length;i+=2){ if(headers[i] && headers[i].startsWith("L")){ lessonNames.push(headers[i]); markIdx.push(i+1); } } while(lessonNames.length<15){ lessonNames.push(`Lesson ${lessonNames.length+1}`); markIdx.push(-1); }
+      let totalCol = headers.findIndex(h => h === "AG" || h === "TOTAL");
+      let avgCol = headers.findIndex(h => h === "AH" || h === "AVERAGE");
+      if(totalCol === -1) totalCol = headers.length - 2;
+      if(avgCol === -1) avgCol = headers.length - 1;
+      let students=[]; for(let r=1;r<rows.length;r++){ let cols=rows[r].split(",").map(c=>c.trim()); if(cols.length<2) continue; let sid=cols[0], name=cols[1]||"Student"; let lessons=[]; for(let l=0;l<15;l++){ let mark=0; let idx=markIdx[l]; if(idx!==-1 && idx<cols.length){ mark=parseInt(cols[idx],10); if(isNaN(mark)) mark=0; } mark=Math.min(100,Math.max(0,mark)); lessons.push({lessonNumber:l+1, lessonTitle:lessonNames[l], mark, completed:mark>0}); } let total= (totalCol!==-1 && totalCol<cols.length) ? parseFloat(cols[totalCol]) : 0; let avg= (avgCol!==-1 && avgCol<cols.length) ? parseFloat(cols[avgCol]) : 0; if(isNaN(total)) total=0; if(isNaN(avg)) avg=0; students.push({studentID:sid, name, lessons, total:total, avg:avg}); } if(students.length===0) throw new Error(); globalStudents=students; localStorage.setItem(CACHE_KEY,JSON.stringify(students)); localStorage.setItem(CACHE_TIME,Date.now().toString()); showToast(`Loaded ${students.length} students`); return true; }catch(e){ showToast("Fallback demo","danger"); globalStudents=[ {studentID:"270001",name:"Kasun Perera",avg:78,total:1120,lessons:Array.from({length:15},(_,i)=>({lessonNumber:i+1,lessonTitle:`Lesson ${i+1}`,mark:75+(i%25),completed:true}))}, {studentID:"270002",name:"Nimali Silva",avg:82,total:1180,lessons:Array.from({length:15},(_,i)=>({lessonNumber:i+1,lessonTitle:`Lesson ${i+1}`,mark:85-(i%20),completed:i<12}))}, {studentID:"280001",name:"Amal Perera",avg:65,total:950,lessons:Array.from({length:15},(_,i)=>({lessonNumber:i+1,lessonTitle:`Lesson ${i+1}`,mark:60+(i%30),completed:i<8}))} ]; return false; } }
+  function getBatch(id){ let prefix=id.slice(0,2); if(prefix==="26") return "2026 OL Batch"; if(prefix==="27") return "2027 OL Batch"; if(prefix==="28") return "2028 OL Batch"; return "Future Batch"; }
+  function updateWeeklyTrend(sid,avg){ let key=WEEKLY_KEY+sid; let arr=JSON.parse(localStorage.getItem(key)||"[]"); let today=new Date().toISOString().slice(0,10); if(arr.length===0) arr.push({date:today,score:avg}); else{ let last=arr[arr.length-1]; if(last.date===today) last.score=avg; else arr.push({date:today,score:avg}); } if(arr.length>7) arr.shift(); localStorage.setItem(key,JSON.stringify(arr)); return arr; }
+  function computeStats(student){ let comp=student.lessons.filter(l=>l.completed).length; let totalMarks=student.lessons.reduce((a,b)=>a+b.mark,0); let avgScore=comp?Math.round(totalMarks/15):0; return {completedLessons:comp, overallAvg:student.avg||avgScore, totalScore:student.total||totalMarks}; }
+
+  // ===== SIDEBAR NAVIGATION =====
+  function switchTab(tab) {
+    currentTab = tab;
+    // Hide all tab panes
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    // Show target pane
+    const target = document.getElementById(tab + 'Tab');
+    if (target) target.classList.add('active');
+
+    // Update sidebar active state
+    document.querySelectorAll('.nav-link-custom').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll(`.nav-link-custom[data-tab="${tab}"]`).forEach(btn => btn.classList.add('active'));
+
+    // Update page title
+    const titles = {
+      lessons: 'Lessons',
+      analytics: 'Progress Analytics',
+      achievements: 'Achievements',
+      batchinfo: 'Batch Info',
+      announcements: 'Announcements',
+      attendance: 'Attendance',
+      'admin-overview': 'Admin Overview',
+      'admin-students': 'Student Management'
+    };
+    document.getElementById('pageTitle').textContent = titles[tab] || 'Dashboard';
+
+    // Render content if needed
+    if (tab === 'analytics' || tab === 'achievements' || tab === 'batchinfo' || tab === 'announcements' || tab === 'attendance') {
+      renderStudentDashboard();
+    }
+    if (tab === 'admin-overview' || tab === 'admin-students') {
+      renderAdminDashboard();
+    }
+    // Close sidebar on mobile
+    closeSidebar();
+  }
+
+  function showStudentMenu() {
+    document.getElementById('studentMenu').style.display = 'block';
+    document.getElementById('adminMenu').style.display = 'none';
+  }
+  function showAdminMenu() {
+    document.getElementById('studentMenu').style.display = 'none';
+    document.getElementById('adminMenu').style.display = 'block';
+  }
+
+  // ===== SIDEBAR TOGGLE (mobile) =====
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+
+  // ===== STUDENT DASHBOARD =====
+  function renderStudentDashboard() {
+    if (!currentStudent) return;
+    let stats = computeStats(currentStudent);
+    let batch = getBatch(currentStudent.studentID);
+    document.getElementById("studentNameCard").innerText = currentStudent.name;
+    document.getElementById("studentIdCard").innerHTML = `ID: ${currentStudent.studentID}`;
+    document.getElementById("batchBadge").innerText = batch;
+    document.getElementById("avgCard").innerText = stats.overallAvg.toFixed(1) + "%";
+    document.getElementById("totalCard").innerText = stats.totalScore;
+    document.getElementById("avatarPlaceholder").innerText = currentStudent.name.charAt(0).toUpperCase();
+    document.getElementById("topbarName").innerText = currentStudent.name;
+
+    // Lessons grid
+    let filtered = showIncomplete ? currentStudent.lessons : currentStudent.lessons.filter(l => l.completed);
+    document.getElementById("lessonsGrid").innerHTML = filtered.map(l => `
+      <div class="col-md-4">
+        <div class="lesson-card ${l.completed ? 'completed' : ''}" data-lesson='${JSON.stringify(l)}'>
+          <div><b>L${l.lessonNumber}</b> ${escapeHtml(l.lessonTitle)} ${l.mark >= 85 ? '🎯' : l.mark >= 70 ? '👍' : '📘'}</div>
+          <div>Score: ${l.mark}%</div>
+          <div class="progress mt-1" style="height:6px;"><div class="progress-bar" style="width:${l.mark}%; background:#4f8cff;"></div></div>
+          <div class="mt-1 small">${l.completed ? '✅ Completed' : '⚪ Not Started'}</div>
+        </div>
+      </div>
+    `).join("");
+    document.querySelectorAll(".lesson-card").forEach(c => c.addEventListener("click", () => {
+      let ls = JSON.parse(c.dataset.lesson);
+      document.getElementById("lessonModalBody").innerHTML = `<h5>${ls.lessonTitle}</h5><p>Score: ${ls.mark}%</p><p>Status: ${ls.completed ? "Completed" : "Not started"}</p><div class="progress"><div class="progress-bar" style="width:${ls.mark}%"></div></div>`;
+      new bootstrap.Modal(document.getElementById("lessonModal")).show();
+      document.querySelector(".practiceMcqBtn").onclick = () => showToast(`Starting ${ls.lessonTitle} practice`, "info");
+    }));
+
+    // Charts
+    let marks = currentStudent.lessons.map(l => l.mark);
+    if (lineMarksChart) lineMarksChart.destroy();
+    let ctx = document.getElementById("lineChartMarks")?.getContext("2d");
+    if (ctx) lineMarksChart = new Chart(ctx, { type: "line", data: { labels: currentStudent.lessons.map((_, i) => `L${i + 1}`), datasets: [{ label: "Marks", data: marks, borderColor: "#4f8cff", tension: 0.3 }] } });
+
+    let sorted = [...currentStudent.lessons].sort((a, b) => b.mark - a.mark);
+    document.getElementById("strongAreas").innerHTML = sorted.slice(0, 2).map(l => `<div>${l.lessonTitle} (${l.mark}%)</div>`).join("");
+    document.getElementById("weakAreas").innerHTML = sorted.slice(-3).filter(l => l.mark < 70).slice(0, 2).map(l => `<div>${l.lessonTitle} (${l.mark}%)</div>`).join("") || "None";
+
+    let weekly = updateWeeklyTrend(currentStudent.studentID, stats.overallAvg);
+    let wrap = document.getElementById("weeklyTrendWrap");
+    if (wrap) wrap.innerHTML = '<canvas id="weeklyTrendCanvas" height="150"></canvas>';
+    if (weeklyChart) weeklyChart.destroy();
+    let wctx = document.getElementById("weeklyTrendCanvas")?.getContext("2d");
+    if (wctx) weeklyChart = new Chart(wctx, { type: "line", data: { labels: weekly.map(w => w.date), datasets: [{ label: "Avg", data: weekly.map(w => w.score), borderColor: "#10b981", tension: 0.3 }] } });
+
+    // Badges
+    let badges = [];
+    if (stats.completedLessons >= 1) badges.push("🏆 First Lesson");
+    if (stats.completedLessons >= 5) badges.push("🔥 Streak 5");
+    if (stats.overallAvg >= 85) badges.push("⭐ Top Performer");
+    if (stats.completedLessons === 15) badges.push("🚀 ICT Master");
+    document.getElementById("badgeContainer").innerHTML = badges.map(b => `<span class="badge bg-warning text-dark p-2">${b}</span>`).join("");
+
+    // Batch info
+    let sameBatch = globalStudents.filter(s => getBatch(s.studentID) === batch);
+    let batchAvg = sameBatch.reduce((a, b) => a + b.avg, 0) / sameBatch.length;
+    let rankInBatch = sameBatch.sort((a, b) => b.avg - a.avg).findIndex(s => s.studentID === currentStudent.studentID) + 1;
+    document.getElementById("batchStats").innerHTML = `<p>Students in batch: ${sameBatch.length}</p><p>Batch average: ${batchAvg.toFixed(1)}%</p><p>Your rank in batch: ${rankInBatch}</p>`;
+
+    document.getElementById("announcementsList").innerHTML = mockAnnouncements.map(a => `<div class="announcement-item"><strong>${escapeHtml(a.title)}</strong><br>${escapeHtml(a.message)}<br><small class="text-muted">${a.date} | Audience: ${a.audience}</small></div>`).join("");
+    document.getElementById("attendanceList").innerHTML = mockAttendance.map(a => `<div class="attendance-item"><i class="bi ${a.status === 'Present' ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'}"></i> ${a.date} - ${a.status}</div>`).join("");
+  }
+
+  // ===== ADMIN DASHBOARD =====
+  let currentBatchFilter = "all";
+  function renderAdminDashboard() {
+    if (!globalStudents.length) return;
+    let total = globalStudents.length;
+    let classAvg = globalStudents.reduce((a, b) => a + b.avg, 0) / total;
+    let completedCount = globalStudents.filter(s => computeStats(s).completedLessons === 15).length;
+    let completionRate = (completedCount / total * 100).toFixed(1);
+    let batches = [...new Set(globalStudents.map(s => getBatch(s.studentID)))];
+    document.getElementById("totalStudentsCount").innerText = total;
+    document.getElementById("classAvgScore").innerText = classAvg.toFixed(1) + "%";
+    document.getElementById("completionRate").innerText = completionRate + "%";
+    document.getElementById("batchCount").innerText = batches.length;
+
+    // Batch donut
+    let batchCounts = batches.map(b => globalStudents.filter(s => getBatch(s.studentID) === b).length);
+    if (batchDonutChart) batchDonutChart.destroy();
+    let donutCtx = document.getElementById("batchDonutChart").getContext("2d");
+    batchDonutChart = new Chart(donutCtx, { type: "doughnut", data: { labels: batches, datasets: [{ data: batchCounts, backgroundColor: ["#4f8cff", "#10b981", "#f59e0b", "#ef4444"] }] } });
+
+    // Students table
+    let filtered = currentBatchFilter === "all" ? globalStudents : globalStudents.filter(s => getBatch(s.studentID) === currentBatchFilter);
+    let tbody = document.querySelector("#adminTable tbody");
+    tbody.innerHTML = filtered.map(s => {
+      let st = computeStats(s);
+      let status = st.completedLessons === 15 ? "✅ Completed" : "⚠️ Incomplete";
+      return `<tr><td>${s.studentID}</td><td>${s.name}</td><td>${getBatch(s.studentID)}</td><td>${s.avg.toFixed(1)}%</td><td>${s.total}</td><td>${st.completedLessons}/15</td><td>${status}</td><td><button class="btn btn-sm btn-info view-student" data-id="${s.studentID}">View</button></td>`;
+    }).join("");
+    document.querySelectorAll(".view-student").forEach(btn => btn.addEventListener("click", () => {
+      let sid = btn.dataset.id;
+      let stud = globalStudents.find(s => s.studentID === sid);
+      if (stud) showStudentPreview(stud);
+    }));
+
+    // Batch line chart
+    let lessonMarksMatrix = filtered.map(s => s.lessons.map(l => l.mark));
+    let avgPerLesson = Array(15).fill(0);
+    lessonMarksMatrix.forEach(arr => arr.forEach((m, i) => avgPerLesson[i] += m));
+    avgPerLesson = avgPerLesson.map(v => v / (lessonMarksMatrix.length || 1));
+    if (batchLineChart) batchLineChart.destroy();
+    let canvas = document.getElementById("batchLineChart");
+    if (canvas) {
+      let ctx2 = canvas.getContext("2d");
+      batchLineChart = new Chart(ctx2, { type: "line", data: { labels: Array.from({ length: 15 }, (_, i) => `L${i + 1}`), datasets: [{ label: `Avg marks (${filtered.length} students)`, data: avgPerLesson, borderColor: "#f59e0b", tension: 0.3 }] } });
+    }
+
+    document.getElementById("exportStudentCsv").onclick = () => {
+      let rows = [["ID", "Name", "Batch", "Avg", "Total", "Completed"]];
+      filtered.forEach(s => { let st = computeStats(s); rows.push([s.studentID, s.name, getBatch(s.studentID), s.avg.toFixed(1), s.total, st.completedLessons]); });
+      let csv = rows.map(r => r.join(",")).join("\n");
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv]));
+      a.download = "students.csv";
+      a.click();
+    };
+  }
+
+  function showStudentPreview(student) {
+    let st = computeStats(student);
+    let marks = student.lessons.map(l => l.mark);
+    let modalBody = document.getElementById("previewBody");
+    modalBody.innerHTML = `<h4>${student.name} (${student.studentID})</h4><p>Average: ${st.overallAvg.toFixed(1)}% | Total: ${st.totalScore} | Completed: ${st.completedLessons}/15</p><canvas id="previewCanvas" height="250"></canvas><div class="mt-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="previewHideIncomplete"><label>Hide incomplete lessons</label></div><div id="previewLessonsList" class="row g-2 mt-2"></div></div>`;
+    let ctx = document.getElementById("previewCanvas")?.getContext("2d");
+    if (ctx) new Chart(ctx, { type: "line", data: { labels: student.lessons.map((_, i) => `L${i + 1}`), datasets: [{ label: "Marks", data: marks, borderColor: "#4f8cff", tension: 0.3 }] } });
+    let hideCb = document.getElementById("previewHideIncomplete");
+    function renderPreviewLessons() {
+      let filtered = student.lessons.filter(l => !hideCb.checked || l.completed);
+      document.getElementById("previewLessonsList").innerHTML = filtered.map(l => `<div class="col-md-4"><div class="border p-2 rounded">L${l.lessonNumber}: ${l.mark}% ${l.completed ? "✅" : "⚪"}</div></div>`).join("");
+    }
+    hideCb.addEventListener("change", renderPreviewLessons);
+    renderPreviewLessons();
+    new bootstrap.Modal(document.getElementById("studentPreviewModal")).show();
+  }
+
+  // ===== LOGOUT =====
+  function logout() {
+    if (weeklyChart) { weeklyChart.destroy(); weeklyChart = null; }
+    if (lineMarksChart) { lineMarksChart.destroy(); lineMarksChart = null; }
+    if (batchLineChart) { batchLineChart.destroy(); batchLineChart = null; }
+    if (batchDonutChart) { batchDonutChart.destroy(); batchDonutChart = null; }
+    document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
+    document.getElementById("dashboardApp").style.display = "none";
+    document.getElementById("loginSection").style.display = "flex";
+    document.getElementById("studentUser").value = "";
+    document.getElementById("studentPass").value = "";
+    document.getElementById("adminUser").value = "";
+    document.getElementById("adminPass").value = "";
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    currentStudent = null;
+  }
+
+  // ===== THEME =====
+  function applyTheme() {
+    if (darkMode) {
+      document.body.classList.add('dark');
+      document.getElementById('darkModeToggle').innerHTML = '<i class="fas fa-sun"></i> <span class="d-none d-sm-inline">Light</span>';
+    } else {
+      document.body.classList.remove('dark');
+      document.getElementById('darkModeToggle').innerHTML = '<i class="fas fa-moon"></i> <span class="d-none d-sm-inline">Dark</span>';
+    }
+    localStorage.setItem('darkMode', darkMode);
+  }
+
+  // ===== EVENT LISTENERS =====
+  document.addEventListener('DOMContentLoaded', function() {
+    // Sidebar nav clicks
+    document.querySelectorAll('.nav-link-custom').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const tab = this.dataset.tab;
+        if (tab) switchTab(tab);
+      });
+    });
+
+    // Hamburger menu
+    document.getElementById('hamburgerBtn').addEventListener('click', toggleSidebar);
+    document.getElementById('sidebarOverlay').addEventListener('click', closeSidebar);
+
+    // Dark mode toggle
+    document.getElementById('darkModeToggle').addEventListener('click', function() {
+      darkMode = !darkMode;
+      applyTheme();
+    });
+
+    // Show incomplete toggle
+    document.getElementById('showIncompleteToggle').addEventListener('change', function(e) {
+      showIncomplete = e.target.checked;
+      renderStudentDashboard();
+    });
+
+    // Login
+    document.getElementById('studentLoginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      let user = document.getElementById('studentUser').value.trim();
+      let pass = document.getElementById('studentPass').value.trim();
+      if (user !== pass) { document.getElementById('studentLoginError').innerText = "Mismatch"; return; }
+      if (!globalStudents.length) await loadSheetData(false);
+      let found = globalStudents.find(s => s.studentID === user);
+      if (!found) { document.getElementById('studentLoginError').innerText = "Not found"; return; }
+      currentStudent = JSON.parse(JSON.stringify(found));
+      if (document.getElementById('rememberMe').checked) localStorage.setItem('lastStudent', user);
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('dashboardApp').style.display = 'block';
+      showStudentMenu();
+      switchTab('lessons');
+      renderStudentDashboard();
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      let u = document.getElementById('adminUser').value.trim();
+      let p = document.getElementById('adminPass').value.trim();
+      if (u === 'ictadmin' && p === '12345678') {
+        if (!globalStudents.length) await loadSheetData(false);
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('dashboardApp').style.display = 'block';
+        showAdminMenu();
+        switchTab('admin-overview');
+        renderAdminDashboard();
+      } else {
+        document.getElementById('adminLoginError').innerText = "Invalid credentials";
+      }
+    });
+
+    // Logout buttons
+    document.getElementById('logoutSidebarBtn').addEventListener('click', logout);
+    document.getElementById('logoutTopBtn').addEventListener('click', logout);
+
+    // Refresh
+    document.getElementById('refreshDataBtn').addEventListener('click', async function() {
+      await loadSheetData(true);
+      if (currentStudent) {
+        let refreshed = globalStudents.find(s => s.studentID === currentStudent.studentID);
+        if (refreshed) currentStudent = JSON.parse(JSON.stringify(refreshed));
+        renderStudentDashboard();
+        showToast("Data refreshed", "success");
+      } else {
+        renderAdminDashboard();
+        showToast("Data refreshed", "success");
+      }
+    });
+
+    // Batch filter on admin table (via click on batch buttons inside admin-overview)
+    // We'll add a simple filter using a dropdown or buttons later – for now it's static.
+
+    // Auto-login
+    (async function() {
+      await loadSheetData(false);
+      let last = localStorage.getItem('lastStudent');
+      if (last && globalStudents.find(s => s.studentID === last)) {
+        document.getElementById('studentUser').value = last;
+        document.getElementById('studentPass').value = last;
+        document.getElementById('studentLoginForm').dispatchEvent(new Event('submit'));
+      }
+      applyTheme();
+    })();
+  });
+</script>
+</body>
+</html>
